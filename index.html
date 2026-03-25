@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اكتشف نوعك كمتداول</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080D1A;
+    --card: #0F1829;
+    --card2: #141F35;
+    --border: #1E3060;
+    --gold: #F0A500;
+    --gold2: #FFD060;
+    --white: #FFFFFF;
+    --light: #C5D0E6;
+    --gray: #6B7FA8;
+    --green: #00C896;
+    --red: #FF4D6D;
+    --blue: #1A3A6B;
+    --scalper: #E05050;
+    --day: #E07820;
+    --swing: #1A6BBF;
+    --position: #1A8A4A;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Cairo', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 20%, rgba(240,165,0,0.06) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 50% at 80% 80%, rgba(26,58,107,0.15) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+    animation: fadeDown 0.7s ease both;
+  }
+
+  .header-badge {
+    display: inline-block;
+    background: rgba(240,165,0,0.12);
+    border: 1px solid rgba(240,165,0,0.3);
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 6px 18px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+
+  .header h1 {
+    font-size: clamp(28px, 5vw, 46px);
+    font-weight: 900;
+    line-height: 1.2;
+    margin-bottom: 14px;
+    background: linear-gradient(135deg, #fff 40%, var(--gold) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .header p {
+    font-size: 15px;
+    color: var(--light);
+    max-width: 500px;
+    margin: 0 auto;
+    line-height: 1.7;
+    font-family: 'Tajawal', sans-serif;
+  }
+
+
+  /* ── TRADER TYPES VISUAL ── */
+  .types-visual { transition: opacity 0.4s ease, max-height 0.4s ease;
+  }
+  .types-visual.hidden-smooth {
+    opacity: 0; max-height: 0; overflow: hidden; margin: 0; pointer-events: none;
+  }
+  .types-visual {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin: 28px 0 36px;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+  @media(min-width: 560px) { .types-visual { grid-template-columns: repeat(4, 1fr); } }
+
+  .type-card-mini {
+    border-radius: 14px;
+    padding: 16px 12px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.08);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s;
+  }
+  .type-card-mini:hover { transform: translateY(-3px); }
+  .type-card-mini .t-icon { font-size: 26px; margin-bottom: 8px; }
+  .type-card-mini .t-name { font-size: 13px; font-weight: 900; margin-bottom: 6px; }
+  .type-card-mini .t-duration {
+    font-size: 10px; font-family: 'Tajawal', sans-serif;
+    opacity: 0.75; margin-bottom: 4px;
+  }
+  .type-card-mini .t-risk {
+    font-size: 10px; font-family: 'Tajawal', sans-serif; opacity: 0.75;
+  }
+  .type-card-mini .t-tag {
+    display: inline-block; margin-top: 10px;
+    padding: 3px 10px; border-radius: 99px;
+    font-size: 10px; font-weight: 700;
+    background: rgba(0,0,0,0.25); font-family: 'Tajawal', sans-serif;
+  }
+
+  /* ── FOOTER ── */
+  .site-footer {
+    margin-top: 48px;
+    padding: 28px 0 16px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+  }
+  .footer-brand {
+    font-size: 18px; font-weight: 900; color: var(--gold);
+    margin-bottom: 4px;
+  }
+  .footer-sub {
+    font-size: 13px; color: var(--gray);
+    font-family: 'Tajawal', sans-serif; margin-bottom: 16px;
+  }
+  .footer-socials {
+    display: flex; justify-content: center; gap: 12px;
+    flex-wrap: wrap; margin-bottom: 20px;
+  }
+  .social-btn {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 18px;
+    border-radius: 99px;
+    font-size: 13px; font-weight: 700;
+    font-family: 'Cairo', sans-serif;
+    text-decoration: none;
+    transition: all 0.2s;
+    border: 1px solid;
+  }
+  .social-btn.twitter {
+    background: rgba(29,161,242,0.1);
+    border-color: rgba(29,161,242,0.35);
+    color: #1DA1F2;
+  }
+  .social-btn.snap {
+    background: rgba(255,252,0,0.08);
+    border-color: rgba(255,252,0,0.3);
+    color: #FFFC00;
+  }
+  .social-btn:hover { transform: translateY(-2px); filter: brightness(1.15); }
+  .footer-copy {
+    font-size: 11px; color: var(--gray);
+    font-family: 'Tajawal', sans-serif; line-height: 1.6;
+  }
+
+  /* ── PROGRESS ── */
+  .progress-wrap {
+    margin-bottom: 36px;
+    animation: fadeDown 0.7s 0.1s ease both;
+  }
+
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .progress-label {
+    font-size: 13px;
+    color: var(--gray);
+    font-family: 'Tajawal', sans-serif;
+  }
+
+  .progress-count {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .progress-track {
+    height: 4px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--gold2));
+    border-radius: 99px;
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  /* ── QUESTION CARD ── */
+  .question-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 36px 32px;
+    margin-bottom: 24px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+    animation: slideIn 0.4s ease both;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .question-card::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 4px; height: 100%;
+    background: linear-gradient(180deg, var(--gold), transparent);
+    border-radius: 0 20px 20px 0;
+  }
+
+  .q-category {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .q-category::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .q-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px; height: 28px;
+    background: var(--gold);
+    color: var(--bg);
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+
+  .q-text {
+    font-size: clamp(16px, 2.5vw, 20px);
+    font-weight: 700;
+    line-height: 1.55;
+    margin-bottom: 28px;
+    color: var(--white);
+  }
+
+  /* ── OPTIONS ── */
+  .options {
+    display: grid;
+    gap: 12px;
+  }
+
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 20px;
+    background: var(--card2);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    text-align: right;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(240,165,0,0.06), transparent);
+    opacity: 0;
+    transition: opacity 0.22s;
+  }
+
+  .option:hover {
+    border-color: rgba(240,165,0,0.4);
+    transform: translateX(-3px);
+    box-shadow: 4px 0 20px rgba(240,165,0,0.08);
+  }
+
+  .option:hover::before { opacity: 1; }
+
+  .option.selected {
+    border-color: var(--gold);
+    background: rgba(240,165,0,0.1);
+    box-shadow: 0 0 0 1px var(--gold), 4px 0 24px rgba(240,165,0,0.15);
+  }
+
+  .option.selected::before { opacity: 1; }
+
+  .option-marker {
+    flex-shrink: 0;
+    width: 22px; height: 22px;
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    margin-top: 2px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.22s ease;
+    background: transparent;
+  }
+
+  .option.selected .option-marker {
+    border-color: var(--gold);
+    background: var(--gold);
+  }
+
+  .option.selected .option-marker::after {
+    content: '✓';
+    font-size: 12px;
+    color: var(--bg);
+    font-weight: 900;
+  }
+
+  .option-text {
+    flex: 1;
+    font-size: 14px;
+    font-family: 'Tajawal', sans-serif;
+    line-height: 1.6;
+    color: var(--light);
+    transition: color 0.22s;
+  }
+
+  .option.selected .option-text { color: var(--white); }
+
+  /* ── NAV BUTTONS ── */
+  .nav {
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    margin-top: 8px;
+    animation: fadeUp 0.4s 0.1s ease both;
+  }
+
+  .btn {
+    flex: 1;
+    padding: 15px 24px;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.22s ease;
+  }
+
+  .btn-prev {
+    background: var(--card2);
+    border: 1.5px solid var(--border);
+    color: var(--gray);
+    max-width: 120px;
+  }
+
+  .btn-prev:hover:not(:disabled) {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .btn-prev:disabled { opacity: 0.3; cursor: default; }
+
+  .btn-next {
+    background: linear-gradient(135deg, var(--gold), var(--gold2));
+    color: var(--bg);
+    font-weight: 900;
+    box-shadow: 0 4px 20px rgba(240,165,0,0.3);
+  }
+
+  .btn-next:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(240,165,0,0.4);
+  }
+
+  .btn-next:disabled {
+    opacity: 0.35;
+    cursor: default;
+    transform: none;
+    box-shadow: none;
+  }
+
+  /* ── RESULT ── */
+  .result-screen {
+    display: none;
+    animation: fadeDown 0.6s ease both;
+  }
+
+  .result-header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+
+  .result-icon {
+    font-size: 56px;
+    margin-bottom: 16px;
+    display: block;
+    animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+
+  .result-label {
+    font-size: 13px;
+    color: var(--gold);
+    letter-spacing: 2px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .result-title {
+    font-size: clamp(30px, 5vw, 48px);
+    font-weight: 900;
+    margin-bottom: 8px;
+  }
+
+  .result-subtitle {
+    font-size: 16px;
+    color: var(--light);
+    font-family: 'Tajawal', sans-serif;
+  }
+
+  /* Score bars */
+  .scores-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.3);
+  }
+
+  .scores-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gray);
+    letter-spacing: 1.5px;
+    margin-bottom: 22px;
+    text-transform: uppercase;
+  }
+
+  .score-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .score-name {
+    font-size: 13px;
+    font-weight: 700;
+    width: 110px;
+    flex-shrink: 0;
+    font-family: 'Tajawal', sans-serif;
+  }
+
+  .score-track {
+    flex: 1;
+    height: 10px;
+    background: var(--card2);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .score-fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 1.2s cubic-bezier(0.4,0,0.2,1);
+    width: 0%;
+  }
+
+  .score-pct {
+    font-size: 13px;
+    font-weight: 700;
+    width: 36px;
+    text-align: left;
+    color: var(--light);
+  }
+
+  /* Result profile card */
+  .profile-card {
+    border-radius: 20px;
+    padding: 32px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .profile-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.08;
+    background: currentColor;
+  }
+
+  .profile-section {
+    margin-bottom: 20px;
+  }
+
+  .profile-section-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    opacity: 0.7;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+
+  .profile-section p {
+    font-size: 14px;
+    font-family: 'Tajawal', sans-serif;
+    line-height: 1.7;
+    opacity: 0.9;
+  }
+
+  .traits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .trait {
+    padding: 5px 14px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 700;
+    background: rgba(255,255,255,0.12);
+    font-family: 'Tajawal', sans-serif;
+  }
+
+  .advice-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 24px;
+  }
+
+  .advice-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .advice-list {
+    list-style: none;
+    display: grid;
+    gap: 12px;
+  }
+
+  .advice-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 14px;
+    font-family: 'Tajawal', sans-serif;
+    line-height: 1.65;
+    color: var(--light);
+  }
+
+  .advice-list li::before {
+    content: '←';
+    color: var(--gold);
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .btn-restart {
+    width: 100%;
+    padding: 17px;
+    background: linear-gradient(135deg, var(--gold), var(--gold2));
+    color: var(--bg);
+    border: none;
+    border-radius: 14px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: all 0.22s;
+    box-shadow: 0 4px 24px rgba(240,165,0,0.3);
+  }
+
+  .btn-restart:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(240,165,0,0.45);
+  }
+
+
+  /* ── PERSONA CARD (dual result) ── */
+  .dual-result {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+    margin-bottom: 24px;
+  }
+  @media(max-width: 500px) { .dual-result { grid-template-columns: 1fr; } }
+
+  .dual-card {
+    border-radius: 16px; padding: 22px 20px; text-align: center;
+    border: 1.5px solid; position: relative; overflow: hidden;
+  }
+  .dual-card-label {
+    font-size: 10px; font-weight: 700; letter-spacing: 2px;
+    opacity: 0.7; margin-bottom: 8px; text-transform: uppercase;
+  }
+  .dual-card-icon { font-size: 36px; margin-bottom: 8px; display: block; }
+  .dual-card-title { font-size: 22px; font-weight: 900; margin-bottom: 4px; }
+  .dual-card-sub { font-size: 12px; opacity: 0.75; font-family: 'Tajawal', sans-serif; }
+
+  .combo-badge {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px 24px; margin-bottom: 24px;
+    text-align: center;
+  }
+  .combo-label { font-size: 11px; color: var(--gray); letter-spacing: 1.5px; margin-bottom: 10px; font-weight: 700; }
+  .combo-text { font-size: 20px; font-weight: 900; line-height: 1.4; }
+
+  .persona-bars { display: grid; gap: 12px; margin-top: 16px; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(30px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.4); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 500px) {
+    .container { padding: 24px 16px 60px; }
+    .question-card { padding: 24px 20px; }
+    .option { padding: 14px 16px; gap: 12px; }
+    .scores-card, .profile-card, .advice-card { padding: 22px 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header" id="quizHeader">
+    <div class="header-badge">🎯 اختبار تحديد الهوية</div>
+    <h1>أنت من أي نوع من المتداولين؟</h1>
+    <p>أجب بصدق على 28 سؤالاً — وستحصل على نتيجة مزدوجة: نوع تداولك + شخصيتك النفسية الحقيقية</p>
+  </div>
+
+
+    <!-- Trader Types Visual -->
+    <div class="types-visual" id="typesVisual">
+      <div class="type-card-mini" style="background:rgba(224,80,80,0.12);border-color:rgba(224,80,80,0.25)">
+        <div class="t-icon">⚡</div>
+        <div class="t-name" style="color:#E05050">Scalper</div>
+        <div class="t-duration">المدة: ثوانٍ - دقائق</div>
+        <div class="t-risk">المخاطرة: عالية جداً</div>
+        <div class="t-tag" style="color:#E05050">مكاسب صغيرة كثيرة</div>
+      </div>
+      <div class="type-card-mini" style="background:rgba(224,120,32,0.12);border-color:rgba(224,120,32,0.25)">
+        <div class="t-icon">🎯</div>
+        <div class="t-name" style="color:#E07820">Day Trader</div>
+        <div class="t-duration">المدة: ساعات</div>
+        <div class="t-risk">المخاطرة: عالٍ</div>
+        <div class="t-tag" style="color:#E07820">يغلق قبل نهاية الجلسة</div>
+      </div>
+      <div class="type-card-mini" style="background:rgba(26,107,191,0.12);border-color:rgba(26,107,191,0.25)">
+        <div class="t-icon">🌊</div>
+        <div class="t-name" style="color:#4A9EF0">Swing Trader</div>
+        <div class="t-duration">المدة: أيام - أسابيع</div>
+        <div class="t-risk">المخاطرة: متوسط</div>
+        <div class="t-tag" style="color:#4A9EF0">يصطاد الموجة الكبيرة</div>
+      </div>
+      <div class="type-card-mini" style="background:rgba(26,138,74,0.12);border-color:rgba(26,138,74,0.25)">
+        <div class="t-icon">♟️</div>
+        <div class="t-name" style="color:#2ECC71">Position Trader</div>
+        <div class="t-duration">المدة: أشهر - سنوات</div>
+        <div class="t-risk">المخاطرة: منخفض</div>
+        <div class="t-tag" style="color:#2ECC71">صبور على المدى البعيد</div>
+      </div>
+    </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-info">
+      <span class="progress-label">تقدمك في الاختبار</span>
+      <span class="progress-count" id="progressCount">1 / 28</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width:7%"></div>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quizArea">
+    <div class="question-card" id="questionCard">
+      <div class="q-category" id="qCategory"></div>
+      <div class="q-text" id="qText"></div>
+      <div class="options" id="optionsContainer"></div>
+    </div>
+
+    <div class="nav">
+      <button class="btn btn-next" id="btnNext" disabled>التالي ←</button>
+      <button class="btn btn-prev" id="btnPrev" disabled>→ السابق</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="result-screen" id="resultScreen">
+    <div class="result-header">
+      <span class="result-icon" id="rIcon"></span>
+      <div class="result-label">نتيجة تحليلك</div>
+      <div class="result-title" id="rTitle"></div>
+      <div class="result-subtitle" id="rSubtitle"></div>
+    </div>
+
+    <!-- Dual Result Cards -->
+    <div class="dual-result">
+      <div class="dual-card" id="typeCard">
+        <div class="dual-card-label">نوع التداول</div>
+        <span class="dual-card-icon" id="dTypeIcon"></span>
+        <div class="dual-card-title" id="dTypeTitle"></div>
+        <div class="dual-card-sub" id="dTypeSub"></div>
+      </div>
+      <div class="dual-card" id="personaCard">
+        <div class="dual-card-label">الشخصية النفسية</div>
+        <span class="dual-card-icon" id="dPersonaIcon"></span>
+        <div class="dual-card-title" id="dPersonaTitle"></div>
+        <div class="dual-card-sub" id="dPersonaSub"></div>
+      </div>
+    </div>
+
+    <!-- Combo Badge -->
+    <div class="combo-badge">
+      <div class="combo-label">🎯 نتيجتك الكاملة</div>
+      <div class="combo-text" id="comboText"></div>
+    </div>
+
+    <div class="scores-card">
+      <div class="scores-title">توزيع نقاطك على الأنواع الأربعة</div>
+      <div class="score-row">
+        <span class="score-name" style="color:var(--scalper)">🔴 سكالبر</span>
+        <div class="score-track"><div class="score-fill" id="scoreScalper" style="background:var(--scalper)"></div></div>
+        <span class="score-pct" id="pctScalper">0%</span>
+      </div>
+      <div class="score-row">
+        <span class="score-name" style="color:var(--day)">🟠 يومي</span>
+        <div class="score-track"><div class="score-fill" id="scoreDay" style="background:var(--day)"></div></div>
+        <span class="score-pct" id="pctDay">0%</span>
+      </div>
+      <div class="score-row">
+        <span class="score-name" style="color:var(--swing)">🔵 سوينق</span>
+        <div class="score-track"><div class="score-fill" id="scoreSwing" style="background:var(--swing)"></div></div>
+        <span class="score-pct" id="pctSwing">0%</span>
+      </div>
+      <div class="score-row">
+        <span class="score-name" style="color:var(--position)">🟢 بوزيشن</span>
+        <div class="score-track"><div class="score-fill" id="scorePosition" style="background:var(--position)"></div></div>
+        <span class="score-pct" id="pctPosition">0%</span>
+      </div>
+    </div>
+
+    <div class="scores-card" style="margin-top:16px">
+      <div class="scores-title">توزيع شخصيتك النفسية</div>
+      <div class="score-row">
+        <span class="score-name" style="color:#E05050">🔥 متهور</span>
+        <div class="score-track"><div class="score-fill" id="scoreAggressive" style="background:#E05050"></div></div>
+        <span class="score-pct" id="pctAggressive">0%</span>
+      </div>
+      <div class="score-row">
+        <span class="score-name" style="color:#1A6BBF">⚖️ متزن</span>
+        <div class="score-track"><div class="score-fill" id="scoreBalanced" style="background:#1A6BBF"></div></div>
+        <span class="score-pct" id="pctBalanced">0%</span>
+      </div>
+      <div class="score-row">
+        <span class="score-name" style="color:#1A8A4A">🛡️ محافظ</span>
+        <div class="score-track"><div class="score-fill" id="scoreConservative" style="background:#1A8A4A"></div></div>
+        <span class="score-pct" id="pctConservative">0%</span>
+      </div>
+      <div class="score-row">
+        <span class="score-name" style="color:#9B59B6">🌊 عاطفي</span>
+        <div class="score-track"><div class="score-fill" id="scoreEmotional" style="background:#9B59B6"></div></div>
+        <span class="score-pct" id="pctEmotional">0%</span>
+      </div>
+    </div>
+
+    <div class="profile-card" id="personaProfileCard" style="margin-bottom:24px">
+      <div class="profile-section">
+        <div class="profile-section-title">تحليل شخصيتك النفسية</div>
+        <p id="personaDesc"></p>
+      </div>
+      <div class="profile-section">
+        <div class="profile-section-title">⚠️ تحذيرك الشخصي</div>
+        <p id="personaWarning"></p>
+      </div>
+    </div>
+
+
+    <div class="profile-card" id="profileCard">
+      <div class="profile-section">
+        <div class="profile-section-title">شخصيتك التداولية</div>
+        <p id="profileDesc"></p>
+      </div>
+      <div class="profile-section">
+        <div class="profile-section-title">صفاتك الأساسية</div>
+        <div class="traits" id="profileTraits"></div>
+      </div>
+      <div class="profile-section">
+        <div class="profile-section-title">نقطة قوتك</div>
+        <p id="profileStrength"></p>
+      </div>
+      <div class="profile-section">
+        <div class="profile-section-title">⚠️ تحذير شخصي</div>
+        <p id="profileWarning"></p>
+      </div>
+    </div>
+
+    <div class="advice-card">
+      <div class="advice-title">📌 توصياتك الخاصة</div>
+      <ul class="advice-list" id="adviceList"></ul>
+    </div>
+
+    <button class="btn-restart" onclick="restart()">🔄 أعد الاختبار من البداية</button>
+
+    <!-- Share -->
+    <div class="advice-card" style="margin-top:20px;text-align:center">
+      <div class="advice-title" style="justify-content:center">🔗 شارك الرابط مع أصدقائك</div>
+      <p style="font-size:13px;color:var(--light);font-family:Tajawal,sans-serif;margin-bottom:16px">اكتشف نوعهم كمتداولين — شارك الاختبار معهم!</p>
+      <div id="shareUrlBox" style="background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px 16px;margin-bottom:12px;display:flex;align-items:center;gap:10px;direction:ltr">
+        <span id="shareUrlText" style="flex:1;font-size:12px;color:var(--light);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:monospace"></span>
+        <button onclick="copyLink()" id="copyBtn" style="flex-shrink:0;padding:8px 16px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--bg);border:none;border-radius:8px;font-family:Cairo,sans-serif;font-size:13px;font-weight:900;cursor:pointer;transition:all 0.2s;white-space:nowrap">
+          📋 انسخ
+        </button>
+      </div>
+      <div id="copyMsg" style="margin-top:4px;font-size:12px;color:var(--green);text-align:center;display:none">✅ تم نسخ الرابط بنجاح!</div>
+    </div>
+
+    <!-- Live Stats -->
+    <div class="advice-card" style="margin-top:16px" id="liveStatsCard">
+      <div class="advice-title">📊 إحصائيات المتداولين</div>
+      <div id="liveStatsContent">
+        <div style="text-align:center;color:var(--gray);font-size:13px;font-family:Tajawal,sans-serif;padding:12px">جاري تحميل الإحصائيات...</div>
+      </div>
+      <div id="supabaseSetupNote" style="display:none;margin-top:16px;padding:14px 16px;background:rgba(240,165,0,0.08);border:1px solid rgba(240,165,0,0.25);border-radius:10px">
+        <div style="font-size:12px;font-weight:700;color:var(--gold);margin-bottom:8px">⚙️ لتفعيل الإحصائيات الحقيقية:</div>
+        <div style="font-size:11px;color:var(--light);font-family:Tajawal,sans-serif;line-height:1.8">
+          1. سجّل في <strong style="color:var(--gold)">supabase.com</strong> وأنشئ مشروعاً<br>
+          2. افتح <strong>SQL Editor</strong> وشغّل:<br>
+          <code style="display:block;background:var(--card2);padding:8px;border-radius:6px;margin:6px 0;font-size:10px;direction:ltr">create table quiz_results (id bigint generated always as identity primary key, result_type text, score_scalper int, score_day int, score_swing int, score_position int, answers text, completed_at timestamptz);</code>
+          3. من <strong>Settings → API</strong> انسخ الـ URL والـ anon key<br>
+          4. ضعهما في الكود بدل <code>YOUR_SUPABASE_URL</code>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-brand">عبدالله | أبو بسام</div>
+    <div class="footer-sub">استراتيجية الصياد · Al-Sayyad Trading</div>
+    <div class="footer-socials">
+      <a class="social-btn twitter" href="https://twitter.com/Abdullah_A_Q" target="_blank">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.737-8.835L1.254 2.25H8.08l4.261 5.631 5.903-5.631zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        Abdullah_A_Q@
+      </a>
+      <a class="social-btn snap" href="https://snapchat.com/add/A-tasi" target="_blank">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12.065.001c1.437-.01 4.91.419 6.712 3.855.745 1.416.566 3.81.433 5.355l-.032.365c-.005.08.045.147.12.166.251.065.686.138 1.243.037.193-.033.38.077.424.264.073.31-.09.696-.657.932-.142.059-.455.148-.476.241-.02.1.088.322.234.6.264.502.625 1.188.636 2.13.01.832-.358 1.564-1.032 2.063-.355.265-.74.426-1.133.554-.386.126-.566.199-.68.42-.104.206-.065.44.094.85.17.435.397.84.628 1.198.313.484.617.8.8.99.114.12.12.3.015.43-.428.528-1.59.868-2.765.764-.268-.022-.516.03-.756.15-.457.228-1.003.59-1.786.69-.207.026-.418.04-.636.04-.56 0-1.046-.09-1.506-.254-.514-.183-.996-.48-1.427-.705-.21-.11-.415-.157-.633-.134-1.175.104-2.337-.236-2.765-.764-.105-.13-.1-.31.015-.43.183-.19.487-.506.8-.99.231-.358.458-.763.628-1.198.159-.41.198-.644.094-.85-.114-.221-.294-.294-.68-.42-.393-.128-.778-.289-1.133-.554C2.12 15.55 1.753 14.82 1.763 13.988c.011-.942.372-1.628.636-2.13.146-.278.254-.5.234-.6-.021-.093-.334-.182-.476-.241-.567-.236-.73-.623-.657-.932.044-.187.231-.297.424-.264.557.101.992.028 1.243-.037.075-.019.125-.086.12-.166l-.032-.365C3.123 7.709 2.944 5.315 3.69 3.9 5.487.454 8.997.012 12.065 0z"/></svg>
+        A-tasi
+      </a>
+    </div>
+    <div class="footer-copy">
+      جميع الحقوق محفوظة © 2026 — عبدالله أبو بسام<br>
+      يُسمح بإعادة النشر — لا يُسمح بتعديله أو نسخه دون موافقة صاحب الموقع
+    </div>
+  </footer>
+
+</div>
+
+<script>
+// ══════════════════════════════════════
+// QUESTIONS DATA
+// ══════════════════════════════════════
+const questions = [
+  {
+    category: "⏰ الوقت والالتزام",
+    text: "كم ساعة يومياً تستطيع فعلاً تخصصها لمتابعة السوق؟",
+    options: [
+      { text: "أكثر من 6 ساعات — السوق هو تركيزي الكامل", scores: { scalper: 4, day: 3, swing: 0, position: 0 } },
+      { text: "3-6 ساعات — أتابع معظم الجلسة لكن أحياناً أنقطع", scores: { scalper: 2, day: 4, swing: 1, position: 0 } },
+      { text: "1-2 ساعة — قبل وبعد العمل أو في وقت فراغي", scores: { scalper: 0, day: 1, swing: 4, position: 2 } },
+      { text: "أقل من ساعة — أراجع السوق يومياً بسرعة فقط", scores: { scalper: 0, day: 0, swing: 2, position: 4 } },
+    ]
+  },
+  {
+    category: "💰 طبيعة العوائد",
+    text: "أي نوع من الأرباح يريحك نفسياً أكثر؟",
+    options: [
+      { text: "أرباح صغيرة ومتكررة كل يوم — أشعر بالإنجاز المستمر", scores: { scalper: 4, day: 3, swing: 0, position: 0 } },
+      { text: "ربح 1-3% يومياً — بضع صفقات واضحة في الجلسة", scores: { scalper: 2, day: 4, swing: 1, position: 0 } },
+      { text: "ربح 5-15% على الصفقة — أصبر أياماً وأسابيع وأحصد", scores: { scalper: 0, day: 1, swing: 4, position: 1 } },
+      { text: "ربح 30-100% على المدى البعيد — أفكر بسنوات لا بأيام", scores: { scalper: 0, day: 0, swing: 1, position: 4 } },
+    ]
+  },
+  {
+    category: "⚡ الضغط والسرعة",
+    text: "السوق يتحرك ضدك فجأة بعد دخولك — ماذا تفعل فعلاً؟",
+    options: [
+      { text: "أغلق فوراً وأدخل عكس الاتجاه — الفرصة الجديدة أهم", scores: { scalper: 4, day: 1, swing: 0, position: 0 } },
+      { text: "أتحقق من الخطة — إذا لم يُكسر الـ Stop أبقى", scores: { scalper: 0, day: 4, swing: 3, position: 1 } },
+      { text: "أصبر وأراقب — التصحيحات طبيعية في استراتيجيتي", scores: { scalper: 0, day: 1, swing: 4, position: 2 } },
+      { text: "لا أفعل شيئاً — وضعت وقف الخسارة من البداية وأنا مرتاح", scores: { scalper: 0, day: 0, swing: 2, position: 4 } },
+    ]
+  },
+  {
+    category: "🌙 النوم والراحة النفسية",
+    text: "ماذا تشعر لو بقيت صفقة مفتوحة خلال الليل؟",
+    options: [
+      { text: "مستحيل — لا أنام وعندي صفقة مفتوحة", scores: { scalper: 4, day: 4, swing: 0, position: 0 } },
+      { text: "أضع وقف الخسارة محكم وأنام — لكنني قلق بعض الشيء", scores: { scalper: 0, day: 2, swing: 4, position: 1 } },
+      { text: "عادي جداً — هذا جزء من الاستراتيجية", scores: { scalper: 0, day: 0, swing: 3, position: 4 } },
+      { text: "أنام مرتاحاً — محفظتي للمدى البعيد ولا أهتم بالتذبذب", scores: { scalper: 0, day: 0, swing: 1, position: 4 } },
+    ]
+  },
+  {
+    category: "📊 أسلوب التحليل",
+    text: "على أي إطار زمني (Timeframe) تشعر أن تحليلك أقوى وأوضح؟",
+    options: [
+      { text: "1 دقيقة / 5 دقائق — الحركة اللحظية والدقيقة", scores: { scalper: 4, day: 2, swing: 0, position: 0 } },
+      { text: "15 دقيقة / ساعة — جلسة واضحة المعالم", scores: { scalper: 1, day: 4, swing: 2, position: 0 } },
+      { text: "4 ساعات / يومي — موجات واضحة وأنماط كبيرة", scores: { scalper: 0, day: 1, swing: 4, position: 2 } },
+      { text: "أسبوعي / شهري — الصورة الكبيرة والاتجاه الرئيسي", scores: { scalper: 0, day: 0, swing: 1, position: 4 } },
+    ]
+  },
+  {
+    category: "🧬 الشخصية والطباع",
+    text: "أيهما يصفك أكثر في الحياة اليومية؟",
+    options: [
+      { text: "سريع الحركة، لا أطيق الانتظار، أحب الإنجاز الفوري", scores: { scalper: 4, day: 2, swing: 0, position: 0 } },
+      { text: "منظم ومنضبط، أحب الروتين اليومي الواضح", scores: { scalper: 1, day: 4, swing: 2, position: 1 } },
+      { text: "صبور ومتأمل، أفكر قبل أتصرف وأبحث عن الفرصة المثالية", scores: { scalper: 0, day: 1, swing: 4, position: 2 } },
+      { text: "استراتيجي بعيد المدى، أفكر في خطط السنوات لا الأيام", scores: { scalper: 0, day: 0, swing: 1, position: 4 } },
+    ]
+  },
+  {
+    category: "📰 الأخبار والأحداث",
+    text: "كيف تتعامل مع الأخبار الاقتصادية المفاجئة؟",
+    options: [
+      { text: "أستغلها فوراً — هي فرصتي الأكبر للربح السريع", scores: { scalper: 4, day: 3, swing: 0, position: 0 } },
+      { text: "أراقب ردة فعل السوق أولاً ثم أدخل بسرعة", scores: { scalper: 1, day: 4, swing: 2, position: 0 } },
+      { text: "أنتظر الغبار يهدأ ثم أحدد الاتجاه الجديد", scores: { scalper: 0, day: 1, swing: 4, position: 2 } },
+      { text: "لا تغير خطتي كثيراً — أنا أتداول الشركات لا الأحداث اليومية", scores: { scalper: 0, day: 0, swing: 1, position: 4 } },
+    ]
+  },
+  {
+    category: "💼 الوضع المهني",
+    text: "ما وضعك الوظيفي الحالي؟",
+    options: [
+      { text: "متداول بدوام كامل — التداول هو مصدر دخلي الرئيسي", scores: { scalper: 3, day: 4, swing: 1, position: 1 } },
+      { text: "لدي عمل لكن أتداول بشكل جدي بجانبه", scores: { scalper: 0, day: 2, swing: 4, position: 2 } },
+      { text: "صاحب عمل أو لدي مصدر دخل مستقل بوقت مرن", scores: { scalper: 1, day: 2, swing: 3, position: 3 } },
+      { text: "أعمل بدوام كامل والتداول استثمار ثانوي لي", scores: { scalper: 0, day: 0, swing: 2, position: 4 } },
+    ]
+  },
+  {
+    category: "🎯 هدفك من التداول",
+    text: "ما هدفك الحقيقي من التداول في السوق الأمريكي؟",
+    options: [
+      { text: "دخل يومي ثابت — أعيش من التداول فعلياً", scores: { scalper: 4, day: 4, swing: 1, position: 0 } },
+      { text: "مضاعفة رأس المال خلال أشهر قليلة", scores: { scalper: 2, day: 3, swing: 4, position: 1 } },
+      { text: "بناء ثروة خلال سنوات مع دخل إضافي", scores: { scalper: 0, day: 1, swing: 3, position: 4 } },
+      { text: "استثمار طويل المدى مثل صناديق التقاعد", scores: { scalper: 0, day: 0, swing: 1, position: 4 } },
+    ]
+  },
+  {
+    category: "😤 التحمل النفسي",
+    text: "خسرت 5 صفقات متتالية — ماذا تفعل؟",
+    options: [
+      { text: "أتوقف فوراً ليومي — القاعدة الأولى لا أكمل بعد خسائر متكررة", scores: { scalper: 3, day: 4, swing: 2, position: 1 } },
+      { text: "أصغّر حجم صفقاتي وأكمل بحذر شديد", scores: { scalper: 1, day: 2, swing: 4, position: 2 } },
+      { text: "أحلل كل صفقة وأبحث عن الخلل في استراتيجيتي", scores: { scalper: 0, day: 2, swing: 3, position: 4 } },
+      { text: "أعيد الكرة بنفس الطريقة — الخسائر جزء من اللعبة", scores: { scalper: 4, day: 1, swing: 0, position: 0 } },
+    ]
+  },
+  {
+    category: "📱 متابعة السوق",
+    text: "كم مرة تتحقق من محفظتك خلال اليوم؟",
+    options: [
+      { text: "كل دقائق — أكون أمام الشاشة باستمرار", scores: { scalper: 4, day: 3, swing: 0, position: 0 } },
+      { text: "عدة مرات خلال الجلسة — أتابع الحركة", scores: { scalper: 1, day: 4, swing: 2, position: 0 } },
+      { text: "مرتين أو ثلاث في اليوم — عند الافتتاح والإغلاق", scores: { scalper: 0, day: 1, swing: 4, position: 1 } },
+      { text: "مرة أو مرتين في الأسبوع — لا أحتاج أكثر", scores: { scalper: 0, day: 0, swing: 1, position: 4 } },
+    ]
+  },
+  {
+    category: "🏃 الصبر والانتظار",
+    text: "دخلت صفقة ومشت بشكل صحيح لكن ببطء — كيف تتصرف؟",
+    options: [
+      { text: "أخرج بربح صغير فوراً — لا أتحمل الانتظار", scores: { scalper: 4, day: 2, swing: 0, position: 0 } },
+      { text: "أترك الهدف يُضرب حسب الخطة ثم أخرج", scores: { scalper: 0, day: 4, swing: 3, position: 1 } },
+      { text: "أحرك وقف الخسارة للربح وأتركها تمشي", scores: { scalper: 0, day: 1, swing: 4, position: 3 } },
+      { text: "أضيف على مركزي إذا تأكد الاتجاه", scores: { scalper: 0, day: 0, swing: 2, position: 4 } },
+    ]
+  },
+  {
+    category: "🧘 نمط الحياة",
+    text: "كيف تريد أن تبدو حياتك كمتداول؟",
+    options: [
+      { text: "متداول محترف — صباحي مخصص للسوق بالكامل", scores: { scalper: 3, day: 4, swing: 1, position: 0 } },
+      { text: "متداول ذكي — ساعتين يومياً أحصل على دخل ممتاز", scores: { scalper: 0, day: 1, swing: 4, position: 2 } },
+      { text: "مستثمر حر — أضع خطتي وأتابع أسبوعياً", scores: { scalper: 0, day: 0, swing: 2, position: 4 } },
+      { text: "أجرب وأتعلم — لم أحدد أسلوبي النهائي بعد", scores: { scalper: 1, day: 2, swing: 3, position: 2 } },
+    ]
+  },
+  {
+    category: "🧠 نفسية أعمق",
+    text: "ربحت صفقة كبيرة غير متوقعة — كيف تتصرف بعدها مباشرة؟",
+    options: [
+      { text: "أدخل صفقة أخرى فوراً — الثقة عالية والسوق يتحرك", scores: { scalper: 4, day: 2, swing: 0, position: 0 } },
+      { text: "أكمل يومي بنفس الخطة — ربح أو خسارة لا يغير أسلوبي", scores: { scalper: 1, day: 4, swing: 3, position: 2 } },
+      { text: "أتوقف وأحلل لماذا نجحت — أريد أن أكرر هذا بوعي", scores: { scalper: 0, day: 2, swing: 4, position: 3 } },
+      { text: "أسحب جزءاً من الأرباح وأترك الباقي يشتغل", scores: { scalper: 0, day: 0, swing: 2, position: 4 } },
+    ]
+  },
+  {
+    category: "🛡️ إدارة المخاطر",
+    text: "كم نسبة رأس مالك مستعد تخاطر بها في صفقة واحدة؟",
+    options: [
+      { text: "أقل من 5% — أحافظ على رأس المال أولاً", scores: { scalper: 0, day: 2, swing: 4, position: 3 } },
+      { text: "بين 5% إلى 10% — توازن بين المخاطرة والحماية", scores: { scalper: 2, day: 4, swing: 2, position: 1 } },
+      { text: "أكثر من 10% — أريد أن تكون الأرباح محسوسة فعلاً", scores: { scalper: 3, day: 2, swing: 1, position: 0 } },
+      { text: "لا أحدد نسبة — أدخل حسب الفرصة", scores: { scalper: 2, day: 2, swing: 1, position: 0 } },
+    ]
+  },
+  {
+    category: "🌅 أسلوب الحياة",
+    text: "كيف يبدو صباحك المعتاد؟",
+    options: [
+      { text: "أستيقظ قبل الافتتاح بساعة وأجلس أمام الشاشة جاهزاً", scores: { scalper: 4, day: 4, swing: 1, position: 0 } },
+      { text: "أراجع السوق مع قهوتي ثم أكمل يومي", scores: { scalper: 0, day: 2, swing: 4, position: 2 } },
+      { text: "أتحقق من السوق كل يومين أو ثلاثة فقط", scores: { scalper: 0, day: 0, swing: 2, position: 4 } },
+      { text: "صباحي مليء بالتزامات — السوق يتكيف معي لا العكس", scores: { scalper: 0, day: 0, swing: 3, position: 4 } },
+    ]
+  },
+  {
+    category: "📈 الخبرة السابقة",
+    text: "ما مستوى تجربتك السابقة في التداول؟",
+    options: [
+      { text: "مبتدئ تماماً — هذا أول اهتمام جدي لي بالتداول", scores: { scalper: 0, day: 0, swing: 3, position: 4 } },
+      { text: "جربت لفترة قصيرة لكن بدون منهجية واضحة", scores: { scalper: 1, day: 2, swing: 4, position: 2 } },
+      { text: "عندي خبرة متوسطة وتعلمت من الخسائر", scores: { scalper: 2, day: 4, swing: 3, position: 1 } },
+      { text: "متداول منذ سنوات ولدي نظام تداول واضح", scores: { scalper: 4, day: 4, swing: 2, position: 2 } },
+    ]
+  },
+  {
+    category: "💵 رأس المال والهدف المالي",
+    text: "ما هدفك المالي الحقيقي من التداول خلال السنة القادمة؟",
+    options: [
+      { text: "دخل يومي ثابت يغطي مصاريفي الشهرية", scores: { scalper: 4, day: 4, swing: 1, position: 0 } },
+      { text: "مضاعفة رأس مالي مرة أو مرتين خلال السنة", scores: { scalper: 2, day: 3, swing: 4, position: 1 } },
+      { text: "زيادة ثروتي بـ 20-40% سنوياً بشكل مستدام", scores: { scalper: 0, day: 1, swing: 3, position: 4 } },
+      { text: "بناء محفظة طويلة المدى أتركها تنمو لسنوات", scores: { scalper: 0, day: 0, swing: 1, position: 4 } },
+    ]
+  },
+  // ── أسئلة الشخصية النفسية ──
+  {
+    category: "🧨 الطمع",
+    text: "حققت صفقة ربح 8% بسرعة — ماذا تفعل؟",
+    options: [
+      { text: "أبقى وأطمع بالمزيد — الاتجاه قوي", scores: { scalper: 0, day: 1, swing: 2, position: 1 }, persona: { aggressive: 3, balanced: 0, conservative: 0, emotional: 2 } },
+      { text: "أغلق نصف الكمية وأترك الباقي يمشي", scores: { scalper: 1, day: 3, swing: 4, position: 2 }, persona: { aggressive: 1, balanced: 4, conservative: 2, emotional: 0 } },
+      { text: "أغلق كامل الصفقة حسب الخطة", scores: { scalper: 3, day: 4, swing: 2, position: 1 }, persona: { aggressive: 0, balanced: 3, conservative: 4, emotional: 0 } },
+      { text: "أضيف على الصفقة لزيادة الربح", scores: { scalper: 1, day: 0, swing: 1, position: 2 }, persona: { aggressive: 4, balanced: 0, conservative: 0, emotional: 3 } },
+    ]
+  },
+  {
+    category: "😨 الخوف",
+    text: "السوق بدأ يهبط بقوة فجأة — كيف تتصرف؟",
+    options: [
+      { text: "أخرج فوراً من كل شيء — أحمي نفسي أولاً", scores: { scalper: 3, day: 2, swing: 0, position: 0 }, persona: { aggressive: 0, balanced: 0, conservative: 3, emotional: 4 } },
+      { text: "أغلق الصفقات الخاسرة فقط وأبقي الرابحة", scores: { scalper: 1, day: 3, swing: 2, position: 1 }, persona: { aggressive: 1, balanced: 4, conservative: 2, emotional: 1 } },
+      { text: "أنتظر تأكيد الاتجاه قبل أي قرار", scores: { scalper: 0, day: 2, swing: 4, position: 2 }, persona: { aggressive: 0, balanced: 3, conservative: 2, emotional: 0 } },
+      { text: "أرى الهبوط فرصة شراء بسعر أفضل", scores: { scalper: 0, day: 1, swing: 2, position: 4 }, persona: { aggressive: 2, balanced: 2, conservative: 0, emotional: 0 } },
+    ]
+  },
+  {
+    category: "💸 توزيع السيولة",
+    text: "كيف تدخل عادة في السوق؟",
+    options: [
+      { text: "أدخل بكامل السيولة في صفقة واحدة", scores: { scalper: 2, day: 2, swing: 1, position: 0 }, persona: { aggressive: 4, balanced: 0, conservative: 0, emotional: 2 } },
+      { text: "أدخل بنسبة كبيرة وأحتفظ بجزء للطوارئ", scores: { scalper: 1, day: 3, swing: 2, position: 1 }, persona: { aggressive: 2, balanced: 2, conservative: 1, emotional: 1 } },
+      { text: "أوزع السيولة على عدة صفقات", scores: { scalper: 0, day: 2, swing: 4, position: 3 }, persona: { aggressive: 0, balanced: 4, conservative: 3, emotional: 0 } },
+      { text: "أبني مراكز تدريجياً (Scaling In)", scores: { scalper: 0, day: 1, swing: 3, position: 4 }, persona: { aggressive: 0, balanced: 3, conservative: 4, emotional: 0 } },
+    ]
+  },
+  {
+    category: "🔁 الانتقام من السوق",
+    text: "خسرت صفقة كبيرة — ماذا تفعل بعدها مباشرة؟",
+    options: [
+      { text: "أدخل صفقة أكبر فوراً لاسترداد الخسارة", scores: { scalper: 2, day: 1, swing: 0, position: 0 }, persona: { aggressive: 4, balanced: 0, conservative: 0, emotional: 4 } },
+      { text: "أدخل صفقة جديدة لكن بحجم عادي", scores: { scalper: 2, day: 3, swing: 1, position: 0 }, persona: { aggressive: 2, balanced: 1, conservative: 0, emotional: 2 } },
+      { text: "أتوقف وأراجع ما الذي أخطأت فيه", scores: { scalper: 0, day: 2, swing: 4, position: 3 }, persona: { aggressive: 0, balanced: 4, conservative: 2, emotional: 0 } },
+      { text: "أغلق المنصة لبقية اليوم — لا أتداول بعد خسارة", scores: { scalper: 1, day: 3, swing: 2, position: 2 }, persona: { aggressive: 0, balanced: 2, conservative: 4, emotional: 1 } },
+    ]
+  },
+  {
+    category: "🧠 مصدر القرار",
+    text: "اعتمادك الأكبر في قرارات دخول الصفقة؟",
+    options: [
+      { text: "سرعة الحركة والسعر اللحظي فقط", scores: { scalper: 4, day: 2, swing: 0, position: 0 }, persona: { aggressive: 3, balanced: 0, conservative: 0, emotional: 2 } },
+      { text: "التحليل الفني المنظم مع مؤشرات واضحة", scores: { scalper: 1, day: 4, swing: 3, position: 1 }, persona: { aggressive: 0, balanced: 4, conservative: 2, emotional: 0 } },
+      { text: "مزيج من التحليل والصبر على الفرصة المثالية", scores: { scalper: 0, day: 1, swing: 4, position: 2 }, persona: { aggressive: 0, balanced: 3, conservative: 3, emotional: 0 } },
+      { text: "الرؤية طويلة المدى وأساسيات الشركة", scores: { scalper: 0, day: 0, swing: 1, position: 4 }, persona: { aggressive: 0, balanced: 2, conservative: 4, emotional: 0 } },
+    ]
+  },
+  {
+    category: "👥 التأثر بالآخرين",
+    text: "سهم (ترند) والكل يتكلم عنه — ماذا تفعل؟",
+    options: [
+      { text: "أدخل فوراً قبل يفوتني القطار", scores: { scalper: 2, day: 2, swing: 1, position: 0 }, persona: { aggressive: 3, balanced: 0, conservative: 0, emotional: 4 } },
+      { text: "أراقب وأدخل فقط إذا تأكد الاتجاه تقنياً", scores: { scalper: 1, day: 3, swing: 3, position: 1 }, persona: { aggressive: 1, balanced: 4, conservative: 1, emotional: 0 } },
+      { text: "أتجاهله حتى أدرسه بنفسي بعيداً عن الضوضاء", scores: { scalper: 0, day: 2, swing: 3, position: 3 }, persona: { aggressive: 0, balanced: 3, conservative: 4, emotional: 0 } },
+      { text: "لا أهتم بالترند أساساً — استراتيجيتي محددة", scores: { scalper: 0, day: 1, swing: 2, position: 4 }, persona: { aggressive: 0, balanced: 2, conservative: 4, emotional: 0 } },
+    ]
+  },
+  {
+    category: "⏳ الملل والانتظار",
+    text: "السوق هادئ ولا توجد فرص واضحة — ماذا تفعل؟",
+    options: [
+      { text: "أدخل صفقة فقط لأني أريد الحركة", scores: { scalper: 2, day: 1, swing: 0, position: 0 }, persona: { aggressive: 2, balanced: 0, conservative: 0, emotional: 4 } },
+      { text: "أبحث عن فرص صغيرة في أسهم متحركة", scores: { scalper: 3, day: 3, swing: 1, position: 0 }, persona: { aggressive: 2, balanced: 1, conservative: 0, emotional: 1 } },
+      { text: "أنتظر صبوراً حتى تظهر إشارة حقيقية", scores: { scalper: 0, day: 2, swing: 4, position: 3 }, persona: { aggressive: 0, balanced: 4, conservative: 3, emotional: 0 } },
+      { text: "أغلق السوق وأكمل يومي — لا فرصة = لا تداول", scores: { scalper: 0, day: 1, swing: 3, position: 4 }, persona: { aggressive: 0, balanced: 3, conservative: 4, emotional: 0 } },
+    ]
+  },
+  {
+    category: "📉 إدارة الربح",
+    text: "صفقتك وصلت هدفك المحدد مسبقاً — ماذا تفعل؟",
+    options: [
+      { text: "أخرج فوراً — الهدف ضُرب والخطة تقول اخرج", scores: { scalper: 3, day: 4, swing: 2, position: 0 }, persona: { aggressive: 0, balanced: 4, conservative: 3, emotional: 0 } },
+      { text: "أغلق جزئياً وأرفع ضمان الربح باستمرار", scores: { scalper: 1, day: 2, swing: 4, position: 2 }, persona: { aggressive: 1, balanced: 4, conservative: 1, emotional: 0 } },
+      { text: "أرفع ضمان الربح باستمرار وأتركها تمشي", scores: { scalper: 0, day: 1, swing: 3, position: 3 }, persona: { aggressive: 1, balanced: 3, conservative: 2, emotional: 0 } },
+      { text: "أتجاهل الهدف وأبقى — السوق يبدو قوياً", scores: { scalper: 1, day: 1, swing: 1, position: 1 }, persona: { aggressive: 3, balanced: 0, conservative: 0, emotional: 3 } },
+    ]
+  },
+  {
+    category: "📊 الانضباط",
+    text: "هل سبق وكسرت خطة تداولك بسبب لحظة اندفاع؟",
+    options: [
+      { text: "نعم كثيراً — السوق يفرض نفسه أحياناً", scores: { scalper: 2, day: 1, swing: 0, position: 0 }, persona: { aggressive: 2, balanced: 0, conservative: 0, emotional: 4 } },
+      { text: "أحياناً في فرص بدت قوية جداً", scores: { scalper: 1, day: 2, swing: 1, position: 0 }, persona: { aggressive: 2, balanced: 1, conservative: 0, emotional: 2 } },
+      { text: "نادراً جداً — أتعلم من كل مرة كسرتها", scores: { scalper: 1, day: 2, swing: 3, position: 2 }, persona: { aggressive: 0, balanced: 3, conservative: 2, emotional: 1 } },
+      { text: "لا — التزم بخطتي حرفياً مهما حدث", scores: { scalper: 0, day: 2, swing: 3, position: 4 }, persona: { aggressive: 0, balanced: 3, conservative: 4, emotional: 0 } },
+    ]
+  },
+  {
+    category: "⚖️ تقبل الخسارة",
+    text: "ما نظرتك الحقيقية للخسارة في التداول؟",
+    options: [
+      { text: "شيء أتجنبه بأي طريقة — تؤلمني كثيراً", scores: { scalper: 1, day: 1, swing: 0, position: 0 }, persona: { aggressive: 0, balanced: 0, conservative: 2, emotional: 4 } },
+      { text: "مزعجة لكن جزء من اللعبة — أتعامل معها", scores: { scalper: 2, day: 3, swing: 2, position: 1 }, persona: { aggressive: 1, balanced: 2, conservative: 2, emotional: 1 } },
+      { text: "تكلفة تشغيل طبيعية — مثل أي عمل تجاري", scores: { scalper: 1, day: 2, swing: 4, position: 3 }, persona: { aggressive: 0, balanced: 4, conservative: 2, emotional: 0 } },
+      { text: "فرصة للتعلم وتحسين النظام — أرحب بها", scores: { scalper: 0, day: 1, swing: 3, position: 4 }, persona: { aggressive: 0, balanced: 3, conservative: 3, emotional: 0 } },
+    ]
+  },
+];
+
+
+// ══════════════════════════════════════
+// PERSONA PROFILES
+// ══════════════════════════════════════
+const personas = {
+  aggressive: {
+    icon: "🔥",
+    title: "متهور",
+    titleEn: "Aggressive",
+    sub: "عالي المخاطرة — يبحث عن الإثارة",
+    color: "#E05050",
+    bgColor: "rgba(224,80,80,0.12)",
+    borderColor: "rgba(224,80,80,0.35)",
+    desc: "تداولك مدفوع بالأدرينالين أكثر من المنطق. تحب الحركة السريعة وتجد صعوبة في الانتظار. هذه الشخصية تحتاج انضباطاً صارماً وإلا ستتحول إلى القمار.",
+    warning: "🚨 خطرك الأكبر: الإفراط في التداول والانتقام بعد الخسارة. ضع حداً يومياً صارماً لا تتجاوزه.",
+  },
+  balanced: {
+    icon: "⚖️",
+    title: "متزن",
+    titleEn: "Balanced",
+    sub: "منطقي ومنهجي — يتبع الخطة",
+    color: "#1A6BBF",
+    bgColor: "rgba(26,107,191,0.12)",
+    borderColor: "rgba(26,107,191,0.35)",
+    desc: "أنت النموذج الأمثل للمتداول الناجح. تتخذ قراراتك بناءً على تحليل واضح، تتقبل الخسائر بنضج، ولا تتأثر بالعواطف. هذه الشخصية هي الأكثر استدامة.",
+    warning: "✅ نقطة قوتك الكبرى هي الاتساق. استمر في بناء نظامك وتطويره باستمرار.",
+  },
+  conservative: {
+    icon: "🛡️",
+    title: "محافظ",
+    titleEn: "Conservative",
+    sub: "حذر ومنضبط — يحمي رأس المال أولاً",
+    color: "#1A8A4A",
+    bgColor: "rgba(26,138,74,0.12)",
+    borderColor: "rgba(26,138,74,0.35)",
+    desc: "حماية رأس المال هي أولويتك القصوى. تفكر كثيراً قبل الدخول وتخرج بسرعة عند الشك. هذه الشخصية تبني ثروة على المدى البعيد لكن قد تفوتها فرص كبيرة.",
+    warning: "⚠️ انتبه: الحذر الزائد يمنعك من صفقات ممتازة. ثق بتحليلك أكثر عندما تكون الإشارة واضحة.",
+  },
+  emotional: {
+    icon: "🌊",
+    title: "عاطفي",
+    titleEn: "Emotional",
+    sub: "يتأثر بمشاعره — يحتاج عمل على النفسية",
+    color: "#9B59B6",
+    bgColor: "rgba(155,89,182,0.12)",
+    borderColor: "rgba(155,89,182,0.35)",
+    desc: "قراراتك تتأثر بشكل كبير بالمشاعر — الخوف يدفعك للخروج المبكر، والطمع يدفعك للبقاء طويلاً. هذه الشخصية الأصعب في التداول وتحتاج عملاً نفسياً جاداً.",
+    warning: "🧘 الحل: سجّل كل صفقة مع سبب الدخول والخروج. الوعي الذاتي هو أول خطوة للتحكم في العواطف.",
+  },
+};
+
+
+const combos = {
+  "scalper-aggressive":   "أنت Scalper 🔥 متهور — تحب الإثارة لكن بدون انضباط ستخسر سريعاً",
+  "scalper-balanced":     "أنت Scalper ⚖️ منضبط — نادر ومميز، هذا الجمع يصنع متداولين محترفين",
+  "scalper-conservative": "أنت Scalper 🛡️ حذر — تناقض مثير، الحل: ابدأ بـ Paper Trading لتعويد نفسك",
+  "scalper-emotional":    "أنت Scalper 🌊 عاطفي — خطير جداً، اعمل على نفسيتك قبل أي شيء",
+  "day-aggressive":       "أنت Day Trader 🔥 متهور — الطاقة عندك عالية، وجّهها بانضباط يومي صارم",
+  "day-balanced":         "أنت Day Trader ⚖️ متزن — هذا هو المتداول اليومي المثالي، استمر",
+  "day-conservative":     "أنت Day Trader 🛡️ محافظ — جيد، لكن لا تفوّت الفرص بسبب الخوف الزائد",
+  "day-emotional":        "أنت Day Trader 🌊 عاطفي — تحتاج روتيناً صارماً وحداً يومياً للخسائر",
+  "swing-aggressive":     "أنت Swing Trader 🔥 متهور — خفف الحجم وأبطئ قراراتك، الصبر هو سلاحك",
+  "swing-balanced":       "أنت Swing Trader ⚖️ متزن — الجمع الذهبي، هذا النوع يبني ثروات حقيقية",
+  "swing-conservative":   "أنت Swing Trader 🛡️ محافظ — استراتيجية ممتازة وآمنة جداً للمدى البعيد",
+  "swing-emotional":      "أنت Swing Trader 🌊 عاطفي — الـ Swing يناسبك لأنه يعطيك وقتاً للتفكير",
+  "position-aggressive":  "أنت Position Trader 🔥 متهور — تناقض، وجّه طاقتك لاختيار الأسهم لا للتداول اليومي",
+  "position-balanced":    "أنت Position Trader ⚖️ متزن — المستثمر الاستراتيجي المثالي، مسارك صحيح",
+  "position-conservative":"أنت Position Trader 🛡️ محافظ — أنت مستثمر طويل المدى بامتياز، ابق في هذا المسار",
+  "position-emotional":   "أنت Position Trader 🌊 عاطفي — المدى البعيد يساعدك على تجنب القرارات العاطفية",
+};
+
+// ══════════════════════════════════════
+// RESULTS DATA
+// ══════════════════════════════════════
+const profiles = {
+  scalper: {
+    icon: "⚡",
+    title: "السكالبر",
+    subtitle: "الصياد السريع — يضرب ويهرب",
+    color: "#E05050",
+    bgColor: "rgba(224,80,80,0.12)",
+    borderColor: "rgba(224,80,80,0.3)",
+    desc: "أنت شخصية لحظية بامتياز. تعيش على الأدرينالين، وتجد متعتك في سرعة القرار والتنفيذ. السوق بالنسبة لك ليس مكان صبر — هو ساحة معركة سريعة. طاقتك العالية وردود فعلك الفورية ميزة، لكنها سيف ذو حدين.",
+    traits: ["سريع القرار", "تحب الإنجاز الفوري", "عالي التركيز", "لا تطيق الانتظار", "انضباط صارم مطلوب"],
+    strength: "قدرتك على القراءة الآنية للسوق وسرعة التنفيذ تجعلك تستغل فرصاً يفوتها غيرك. هذا موهبة نادرة.",
+    warning: "الخطر الأكبر عليك هو الإفراط في التداول (Overtrading) والانتقام بعد الخسارة. بدون انضباط حديدي، ستمسح أرباح أسبوع في ساعة.",
+    advice: [
+      "ابدأ بأسهم عالية السيولة فقط (AAPL, NVDA, TSLA) — لا تسكالب أسهماً صغيرة",
+      "حدد عدداً أقصى للصفقات اليومية (5-10) والتزم به مهما كانت الفرص",
+      "قاعدة ذهبية: 3 خسائر متتالية = توقف إلزامي ليومك",
+      "تدرب على Paper Trading لمدة شهر قبل الأموال الحقيقية",
+      "ركز على الساعتين الأولى من الجلسة (9:30-11:30) — هي أفضل وقت للسكالبر",
+    ]
+  },
+  day: {
+    icon: "🎯",
+    title: "المتداول اليومي",
+    subtitle: "محترف الجلسة — يفتح ويغلق في نفس اليوم",
+    color: "#E07820",
+    bgColor: "rgba(224,120,32,0.12)",
+    borderColor: "rgba(224,120,32,0.3)",
+    desc: "أنت منظم وتحب الوضوح. تعيش بروتين التداول اليومي ولا تريد أن تنام على صفقة مفتوحة. لديك انضباط عالٍ وقدرة على إدارة مشاعرك خلال الجلسة. التداول اليومي يناسب شخصيتك المنهجية.",
+    traits: ["منضبط ومنهجي", "يحب الروتين الواضح", "يغلق كل شيء عند النهاية", "متحكم في مشاعره", "يعيش في الحاضر"],
+    strength: "قدرتك على اتباع خطة يومية واضحة والانضباط فيها تجعلك من أنجح أنواع المتداولين على المدى البعيد.",
+    warning: "تحذير: إذا لم يكن لديك وقت كامل للجلسة، لا تكن Day Trader. النصف وقت = نصف نتيجة = خسائر.",
+    advice: [
+      "ركز على Timeframes 15 دقيقة و1 ساعة — هما أفضل Timeframes للمتداول اليومي",
+      "حدد 2-3 أسهم فقط تتابعها يومياً وأتقنها جيداً",
+      "ضع قاعدة: إذا وصلت خسائرك اليومية لـ 2% من رأس المال — توقف",
+      "افتح صفقاتك بين 9:30-11:30 صباحاً أو 2:30-4:00 مساءً فقط",
+      "احتفظ بسجل يومي لكل صفقة — هذا ما يفرق بين المحترف والمبتدئ",
+    ]
+  },
+  swing: {
+    icon: "🌊",
+    title: "متداول السوينق",
+    subtitle: "صياد الموجات — يصطاد الحركة الكبيرة",
+    color: "#1A6BBF",
+    bgColor: "rgba(26,107,191,0.12)",
+    borderColor: "rgba(26,107,191,0.3)",
+    desc: "أنت متأمل وصبور، تنتظر الفرصة المثالية وتدخل بثقة. لا تحتاج أن تكون أمام الشاشة كل دقيقة. هذا النوع هو الأنسب للمبتدئ الذكي الجاد — يعطيك وقتاً للتفكير والتحليل دون ضغط لحظي.",
+    traits: ["صبور ومتأمل", "يحب التحليل المعمق", "لا يتأثر بالضوضاء اليومية", "يفكر بأيام وأسابيع", "منتظر الفرصة المثالية"],
+    strength: "صبرك وقدرتك على رؤية الصورة الأكبر يجعلك تصطاد حركات كبيرة تفوت على المتداول اليومي. ربح 10-20% على صفقة واحدة ممكن جداً.",
+    warning: "أكبر خطأ لك: الخروج المبكر من خوف بعد أول تصحيح. تعلم أن تثق في تحليلك وتمسك بالصفقة حتى هدفها.",
+    advice: [
+      "ركز على Daily Chart و4 ساعات — هما الـ Timeframes الأساسية للسوينق",
+      "أفضل أسهم للسوينق: أسهم Growth مع Catalyst واضح (Earnings, FDA, تعاقد كبير)",
+      "ضع وقف الخسارة على أدنى قمة واضحة أسفل نقطة دخولك — ليس بشكل عشوائي",
+      "اهدف لـ Risk/Reward 1:3 على الأقل — خسر 1 لتربح 3",
+      "ساعة يومية للتحليل كافية — مساءً بعد إغلاق السوق هو أفضل وقت للمراجعة",
+    ]
+  },
+  position: {
+    icon: "♟️",
+    title: "متداول البوزيشن",
+    subtitle: "اللاعب الاستراتيجي — يفكر بالسنوات لا الأيام",
+    color: "#1A8A4A",
+    bgColor: "rgba(26,138,74,0.12)",
+    borderColor: "rgba(26,138,74,0.3)",
+    desc: "أنت تفكير بعيد المدى وعقلية مستثمر حقيقي. لا تشغلك التذبذبات اليومية ولا تتأثر بالضوضاء. هذا النوع يناسب من لديه صبر حقيقي ويريد بناء ثروة لا دخلاً يومياً.",
+    traits: ["استراتيجي بعيد المدى", "صبور بامتياز", "لا يتأثر بالتقلبات", "يبحث عن القيمة الحقيقية", "هادئ الأعصاب"],
+    strength: "عقليتك الاستثمارية الصحيحة وعدم تأثرك بالضغط اليومي تجعلك تمسك بصفقات رابحة حتى تحقق كامل إمكانياتها.",
+    warning: "الخطر: أن تصبر على صفقة خاطئة وتسميها استراتيجية. الفرق بين الصبر الذكي والتعلق العاطفي بالصفقة هو امتلاك سبب واضح للاستمرار.",
+    advice: [
+      "ركز على أسهم ذات أساسيات قوية: نمو الإيرادات، هامش ربح عالٍ، قطاع في صعود",
+      "أفضل قطاعات الآن للبوزيشن: الذكاء الاصطناعي، الطاقة، الرعاية الصحية",
+      "أدخل على تراجعات الـ Daily Chart — لا تطارد الأسعار المرتفعة",
+      "راجع محفظتك أسبوعياً وحدد: هل السبب الذي دخلت من أجله لا يزال قائماً؟",
+      "ادمج مع ETFs مثل QQQ وSPY لتنويع آمن بجانب أسهمك الفردية",
+    ]
+  }
+};
+
+// ══════════════════════════════════════
+// QUIZ LOGIC
+// ══════════════════════════════════════
+let current = 0;
+let answers = new Array(questions.length).fill(null);
+
+function render() {
+  const q = questions[current];
+  document.getElementById('qCategory').innerHTML =
+    `<span class="q-number">${current + 1}</span> ${q.category}`;
+  document.getElementById('qText').textContent = q.text;
+
+  const container = document.getElementById('optionsContainer');
+  container.innerHTML = '';
+  q.options.forEach((opt, idx) => {
+    const div = document.createElement('div');
+    div.className = 'option' + (answers[current] === idx ? ' selected' : '');
+    div.innerHTML = `
+      <div class="option-marker"></div>
+      <div class="option-text">${opt.text}</div>
+    `;
+    div.addEventListener('click', () => select(idx));
+    container.appendChild(div);
+  });
+
+  // Animate card
+  const card = document.getElementById('questionCard');
+  card.style.animation = 'none';
+  void card.offsetWidth;
+  card.style.animation = 'slideIn 0.35s ease both';
+
+  // Progress
+  const pct = Math.round(((current + 1) / questions.length) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressCount').textContent = (current + 1) + ' / ' + questions.length;
+
+  // Buttons
+  document.getElementById('btnPrev').disabled = current === 0;
+  document.getElementById('btnNext').disabled = answers[current] === null;
+  document.getElementById('btnNext').textContent =
+    current === questions.length - 1 ? '✅ إظهار النتيجة' : 'التالي ←';
+
+  // Hide header + types visual after first question
+  const tv = document.getElementById('typesVisual');
+  if (tv) tv.style.display = current === 0 ? 'grid' : 'none';
+  const hdr = document.getElementById('quizHeader');
+  if (hdr) hdr.style.display = current === 0 ? 'block' : 'none';
+  const pw = document.getElementById('progressWrap');
+  if (pw) pw.style.marginTop = current === 0 ? '' : '0';
+}
+
+function select(idx) {
+  answers[current] = idx;
+  document.querySelectorAll('.option').forEach((el, i) => {
+    el.classList.toggle('selected', i === idx);
+  });
+  document.getElementById('btnNext').disabled = false;
+}
+
+document.getElementById('btnNext').addEventListener('click', () => {
+  if (answers[current] === null) return;
+  if (current < questions.length - 1) {
+    current++;
+    render();
+    const pw = document.getElementById('progressWrap');
+    if (pw) pw.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    else window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else {
+    showResult();
+  }
+});
+
+document.getElementById('btnPrev').addEventListener('click', () => {
+  if (current > 0) {
+    current--;
+    render();
+    const pw = document.getElementById('progressWrap');
+    if (pw) pw.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    else window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+});
+
+function showResult() {
+  // Tally type scores
+  const totals = { scalper: 0, day: 0, swing: 0, position: 0 };
+  // Tally persona scores
+  const personaTotals = { aggressive: 0, balanced: 0, conservative: 0, emotional: 0 };
+
+  answers.forEach((ansIdx, qIdx) => {
+    if (ansIdx === null) return;
+    const opt = questions[qIdx].options[ansIdx];
+    Object.keys(opt.scores).forEach(k => totals[k] += opt.scores[k]);
+    if (opt.persona) Object.keys(opt.persona).forEach(k => personaTotals[k] += opt.persona[k]);
+  });
+
+  const maxScore = Math.max(...Object.values(totals));
+  const totalAll = Object.values(totals).reduce((a,b) => a+b, 0);
+  const winner = Object.keys(totals).find(k => totals[k] === maxScore);
+  const p = profiles[winner];
+
+  // Determine persona winner
+  const maxPersona = Math.max(...Object.values(personaTotals));
+  const personaWinner = Object.keys(personaTotals).find(k => personaTotals[k] === maxPersona);
+  const pp = personas[personaWinner];
+  const totalPersona = Object.values(personaTotals).reduce((a,b) => a+b, 0);
+
+  // Hide quiz, show result
+  document.getElementById('quizArea').style.display = 'none';
+  document.getElementById('progressWrap').style.display = 'none';
+  document.getElementById('quizHeader').style.display = 'none';
+  document.getElementById('resultScreen').style.display = 'block';
+
+  // Fill result header (hidden but kept for structure)
+  document.getElementById('rIcon').textContent = p.icon;
+  document.getElementById('rTitle').textContent = p.title;
+  document.getElementById('rTitle').style.color = p.color;
+  document.getElementById('rSubtitle').textContent = p.subtitle;
+
+  // ── Dual cards ──
+  const typeCard = document.getElementById('typeCard');
+  typeCard.style.background = p.bgColor || 'rgba(26,107,191,0.12)';
+  typeCard.style.borderColor = p.borderColor || 'rgba(26,107,191,0.3)';
+  document.getElementById('dTypeIcon').textContent = p.icon;
+  document.getElementById('dTypeTitle').textContent = p.title;
+  document.getElementById('dTypeTitle').style.color = p.color;
+  document.getElementById('dTypeSub').textContent = p.subtitle;
+  document.getElementById('dTypeSub').style.color = p.color;
+
+  const personaCard = document.getElementById('personaCard');
+  personaCard.style.background = pp.bgColor;
+  personaCard.style.borderColor = pp.borderColor;
+  document.getElementById('dPersonaIcon').textContent = pp.icon;
+  document.getElementById('dPersonaTitle').textContent = pp.title;
+  document.getElementById('dPersonaTitle').style.color = pp.color;
+  document.getElementById('dPersonaSub').textContent = pp.sub;
+  document.getElementById('dPersonaSub').style.color = pp.color;
+
+  // ── Combo badge ──
+  const comboKey = winner + '-' + personaWinner;
+  const comboText = combos[comboKey] || ('أنت ' + p.title + ' ' + pp.icon + ' ' + pp.title);
+  document.getElementById('comboText').textContent = comboText;
+
+  // Type score bars
+  const types = ['scalper','day','swing','position'];
+  types.forEach(t => {
+    const pct = totalAll > 0 ? Math.round((totals[t] / totalAll) * 100) : 0;
+    setTimeout(() => {
+      document.getElementById('score' + t.charAt(0).toUpperCase() + t.slice(1)).style.width = pct + '%';
+      document.getElementById('pct' + t.charAt(0).toUpperCase() + t.slice(1)).textContent = pct + '%';
+    }, 300);
+  });
+
+  // Persona score bars
+  const pTypes = ['aggressive','balanced','conservative','emotional'];
+  pTypes.forEach(t => {
+    const pct = totalPersona > 0 ? Math.round((personaTotals[t] / totalPersona) * 100) : 0;
+    setTimeout(() => {
+      document.getElementById('score' + t.charAt(0).toUpperCase() + t.slice(1)).style.width = pct + '%';
+      document.getElementById('pct' + t.charAt(0).toUpperCase() + t.slice(1)).textContent = pct + '%';
+    }, 400);
+  });
+
+  // Persona profile card
+  const ppc = document.getElementById('personaProfileCard');
+  ppc.style.background = pp.bgColor;
+  ppc.style.border = '1.5px solid ' + pp.borderColor;
+  ppc.style.color = pp.color;
+  document.getElementById('personaDesc').textContent = pp.desc;
+  document.getElementById('personaDesc').style.color = '#C5D0E6';
+  document.getElementById('personaWarning').textContent = pp.warning;
+  document.getElementById('personaWarning').style.color = '#C5D0E6';
+
+  // Profile card
+  const pc = document.getElementById('profileCard');
+  pc.style.background = p.bgColor;
+  pc.style.border = '1.5px solid ' + p.borderColor;
+  pc.style.color = p.color;
+
+  document.getElementById('profileDesc').textContent = p.desc;
+  document.getElementById('profileDesc').style.color = '#C5D0E6';
+
+  const traitsEl = document.getElementById('profileTraits');
+  traitsEl.innerHTML = p.traits.map(t =>
+    `<span class="trait" style="color:${p.color};background:${p.bgColor};border:1px solid ${p.borderColor}">${t}</span>`
+  ).join('');
+
+  document.getElementById('profileStrength').textContent = p.strength;
+  document.getElementById('profileStrength').style.color = '#C5D0E6';
+  document.getElementById('profileWarning').textContent = p.warning;
+  document.getElementById('profileWarning').style.color = '#C5D0E6';
+
+  const adviceEl = document.getElementById('adviceList');
+  adviceEl.innerHTML = p.advice.map(a => `<li>${a}</li>`).join('');
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  setTimeout(loadLiveStats, 800);
+
+  // حفظ النتيجة في Supabase
+  saveResult(winner, totals, answers);
+}
+
+// SUPABASE CONFIG
+const SUPABASE_URL = 'https://bubnwaehsvzcazycasvr.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_q2laBOirSDIZQUGB7EWV0g_ztHZy7HP';
+
+async function saveResult(winner, totals, answers) {
+  if (SUPABASE_URL === 'YOUR_SUPABASE_URL') return;
+  const payload = {
+    result_type: winner,
+    score_scalper: totals.scalper,
+    score_day: totals.day,
+    score_swing: totals.swing,
+    score_position: totals.position,
+    answers: JSON.stringify(answers),
+    completed_at: new Date().toISOString(),
+  };
+  try {
+    await fetch(SUPABASE_URL + '/rest/v1/quiz_results', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_KEY,
+        'Prefer': 'return=minimal',
+      },
+      body: JSON.stringify(payload),
+    });
+  } catch(e) { console.log('Save error:', e); }
+}
+
+function restart() {
+  current = 0;
+  answers = new Array(questions.length).fill(null);
+  document.getElementById('quizArea').style.display = 'block';
+  document.getElementById('progressWrap').style.display = 'block';
+  document.getElementById('quizHeader').style.display = 'block';
+  document.getElementById('resultScreen').style.display = 'none';
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ══════════════════════════════════════
+// SHARE + LIVE STATS
+// ══════════════════════════════════════
+function copyLink() {
+  const url = window.location.href.split('?')[0];
+  navigator.clipboard.writeText(url).then(() => {
+    document.getElementById('copyMsg').style.display = 'block';
+    document.getElementById('copyBtn').textContent = '✅ تم النسخ!';
+    setTimeout(() => {
+      document.getElementById('copyMsg').style.display = 'none';
+      document.getElementById('copyBtn').textContent = '📋 انسخ الرابط';
+    }, 3000);
+  }).catch(() => {
+    // fallback
+    const ta = document.createElement('textarea');
+    ta.value = window.location.href.split('?')[0];
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    document.getElementById('copyMsg').style.display = 'block';
+    setTimeout(() => { document.getElementById('copyMsg').style.display = 'none'; }, 3000);
+  });
+}
+
+function openTwitterShare(e) {
+  e.preventDefault();
+  const url = encodeURIComponent(window.location.href.split('?')[0]);
+  const text = encodeURIComponent('اكتشفت نوعي كمتداول! 🎯 اعرف أنت أيضاً — أجب على الاختبار');
+  const tags = encodeURIComponent('تداول_الأسهم_الأمريكية');
+  window.open('https://twitter.com/intent/tweet?text=' + text + '&url=' + url + '&hashtags=' + tags, '_blank');
+}
+
+async function loadLiveStats() {
+  if (SUPABASE_URL === 'YOUR_SUPABASE_URL') {
+    // No Supabase configured — show setup instructions
+    document.getElementById('liveStatsContent').innerHTML =
+      '<div style="text-align:center;color:var(--gray);font-size:13px;font-family:Tajawal,sans-serif;padding:8px">📭 لا توجد إحصائيات بعد — أضف Supabase لتفعيلها</div>';
+    const note = document.getElementById('supabaseSetupNote');
+    if (note) note.style.display = 'block';
+    return;
+  }
+  try {
+    const res = await fetch(SUPABASE_URL + '/rest/v1/quiz_results?select=result_type', {
+      headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
+    });
+    if (!res.ok) throw new Error('fetch failed');
+    const data = await res.json();
+    if (!Array.isArray(data) || data.length === 0) {
+      document.getElementById('liveStatsContent').innerHTML =
+        '<div style="text-align:center;color:var(--gray);font-size:13px;font-family:Tajawal,sans-serif;padding:8px">لا توجد نتائج بعد — شارك الاختبار مع متابعيك! 🚀</div>';
+      return;
+    }
+    const counts = { scalper: 0, day: 0, swing: 0, position: 0 };
+    data.forEach(r => { if (counts[r.result_type] !== undefined) counts[r.result_type]++; });
+    renderStats(counts, data.length);
+  } catch(e) {
+    document.getElementById('liveStatsContent').innerHTML =
+      '<div style="text-align:center;color:var(--gray);font-size:13px;font-family:Tajawal,sans-serif">تعذر تحميل الإحصائيات</div>';
+  }
+}
+
+function renderStats(counts, total) {
+  const types = [
+    { key: 'scalper',  label: '⚡ سكالبر',  color: '#E05050' },
+    { key: 'day',      label: '🎯 يومي',     color: '#E07820' },
+    { key: 'swing',    label: '🌊 سوينق',    color: '#1A6BBF' },
+    { key: 'position', label: '♟️ بوزيشن',   color: '#1A8A4A' },
+  ];
+  const html = `
+    <div style="text-align:center;margin-bottom:16px;font-size:13px;color:var(--gray);font-family:Tajawal,sans-serif">
+      إجمالي المشاركين: <strong style="color:var(--gold);font-size:18px">${total.toLocaleString('ar')}</strong> متداول
+    </div>
+    <div style="display:grid;gap:10px">
+      ${types.map(t => {
+        const pct = total > 0 ? Math.round((counts[t.key] / total) * 100) : 0;
+        return `<div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+            <span style="font-size:13px;font-family:Tajawal,sans-serif;color:${t.color}">${t.label}</span>
+            <span style="font-size:13px;font-weight:700;color:${t.color}">${pct}%</span>
+          </div>
+          <div style="height:8px;background:var(--card2);border-radius:99px;overflow:hidden">
+            <div style="height:100%;width:${pct}%;background:${t.color};border-radius:99px;transition:width 1s ease"></div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  document.getElementById('liveStatsContent').innerHTML = html;
+}
+
+
+// INIT
+render();
+// Set share URL
+const urlEl = document.getElementById('shareUrlText');
+if (urlEl) urlEl.textContent = window.location.href.split('?')[0];
+</script>
+</body>
+</html>
